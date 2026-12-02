@@ -103,6 +103,7 @@ export function PageLoader({
                 alt="Loading"
                 width={40}
                 height={40}
+                unoptimized
                 className="object-contain animate-pulse"
                 priority
               />

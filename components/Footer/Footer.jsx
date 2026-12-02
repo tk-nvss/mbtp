@@ -90,6 +90,7 @@ export default function Footer() {
                     alt="mlbbtopup.in logo"
                     width={36}
                     height={36}
+                    unoptimized
                     className="w-full h-full object-contain logo-light-theme"
                   />
                   <Image
@@ -97,6 +98,7 @@ export default function Footer() {
                     alt="mlbbtopup.in logo"
                     width={36}
                     height={36}
+                    unoptimized
                     className="w-full h-full object-contain logo-dark-theme"
                   />
                 </div>

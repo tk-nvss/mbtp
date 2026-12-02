@@ -143,6 +143,7 @@ export default function BottomNav() {
               alt="Home"
               width={20}
               height={20}
+              unoptimized
               className={`w-full h-full object-cover transition-transform duration-300 ${
                 isHomeTopupActive ? "brightness-110" : ""
               }`}

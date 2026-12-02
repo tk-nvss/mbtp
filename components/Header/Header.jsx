@@ -248,6 +248,7 @@ export default function Header() {
                   width={HEADER_CONFIG.logo.width}
                   height={HEADER_CONFIG.logo.height}
                   priority
+                  unoptimized
                   className="h-9 w-auto transition-all duration-300 logo-light-theme"
                 />
                 <Image
@@ -256,6 +257,7 @@ export default function Header() {
                   width={HEADER_CONFIG.logo.width}
                   height={HEADER_CONFIG.logo.height}
                   priority
+                  unoptimized
                   className="h-9 w-auto transition-all duration-300 logo-dark-theme"
                 />
               </div>
@@ -293,7 +295,7 @@ export default function Header() {
                 title={user?.name || "Account"}
               >
                 {user?.avatar ? (
-                  <Image src={user.avatar} alt={`${user.name || "User"} Profile Avatar`} width={28} height={28} className="w-full h-full object-cover" />
+                  <Image src={user.avatar} alt={`${user.name || "User"} Profile Avatar`} width={28} height={28} unoptimized className="w-full h-full object-cover" />
                 ) : (
                   <FiUser className="text-[var(--foreground)]/60 group-hover:text-[var(--foreground)] text-xs transition-colors" />
                 )}
@@ -324,7 +326,7 @@ export default function Header() {
                         <>
                           <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--border)] shadow-sm shrink-0">
                             {user?.avatar ? (
-                              <Image src={user.avatar} alt={`${user.name || "User"} Profile Avatar`} width={32} height={32} className="object-cover w-full h-full rounded-full" />
+                              <Image src={user.avatar} alt={`${user.name || "User"} Profile Avatar`} width={32} height={32} unoptimized className="object-cover w-full h-full rounded-full" />
                             ) : (
                               <div className="w-full h-full bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] text-sm font-black rounded-full">{user.name?.charAt(0)}</div>
                             )}
