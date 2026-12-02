@@ -20,8 +20,8 @@ const config: CapacitorConfig = {
       "*.1gamestopup.com",
       "xtragateway.site",
       "*.xtragateway.site",
-      "xyzpay.site",
-      "*.xyzpay.site"
+      "pay.mlbbtopup.in",
+      "*.pay.mlbbtopup.in"
     ]
   },
   android: {
