@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { BLOGS_DATA } from "@/lib/blogData";
 import idsOnSellData from "@/data/idsOnSell";
 
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 86400; // Revalidate once per day
 
 export async function GET() {
     const baseUrl = "https://mlbbtopup.in";
@@ -57,7 +57,7 @@ export async function GET() {
             headers: {
                 "x-api-key": process.env.API_SECRET_KEY || "",
             },
-            next: { revalidate: 3600 },
+            next: { revalidate: 86400 },
         });
 
         if (response.ok) {

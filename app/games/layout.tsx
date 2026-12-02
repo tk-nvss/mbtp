@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: "Game Store - Buy Game Diamonds, UC, Gems & Passes India | mlbbtopup.in",
   description: "Browse all game top-ups including Mobile Legends, BGMI, Clash of Clans, Genshin Impact, and OTT subscriptions. Instant 24/7 delivery via UPI at cheapest rates in India.",

@@ -2,9 +2,137 @@ import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
-import { unstable_cache } from "next/cache";
 
 export const dynamic = 'force-dynamic';
+
+// In-memory TTL cache to avoid Vercel Data Cache ISR writes
+const LEADERBOARD_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const MAX_CACHE_ENTRIES = 50;
+const leaderboardCache = new Map<string, { value: { data: any[]; total: number }; expiresAt: number }>();
+
+async function getCachedLeaderboard(
+  t: string,
+  r: string,
+  s: string | null,
+  e: string | null,
+  sk: number,
+  l: number
+) {
+  const key = `${t}:${r}:${s ?? ""}:${e ?? ""}:${sk}:${l}`;
+  const now = Date.now();
+  const cached = leaderboardCache.get(key);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  let value: { data: any[]; total: number };
+
+  if (t === "referral") {
+    const match: any = { referredBy: { $exists: true, $ne: null } };
+    const df = getDateFilter(r, s, e);
+    if (df) match.createdAt = df;
+
+    const leaderboard = await User.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: "$referredBy",
+          referralCount: { $sum: 1 },
+          lastReferralAt: { $max: "$createdAt" }
+        }
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "userId",
+          as: "referrerInfo"
+        }
+      },
+      { $unwind: "$referrerInfo" },
+      { $sort: { referralCount: -1 } },
+      {
+        $facet: {
+          data: [
+            { $skip: sk },
+            { $limit: l },
+            {
+              $project: {
+                _id: 0,
+                referralCount: 1,
+                user: {
+                  name: "$referrerInfo.name",
+                  userId: "$referrerInfo.userId",
+                  avatar: "$referrerInfo.avatar"
+                }
+              }
+            }
+          ],
+          totalCount: [{ $count: "count" }]
+        }
+      }
+    ]);
+    value = {
+      data: leaderboard[0]?.data || [],
+      total: leaderboard[0]?.totalCount[0]?.count || 0
+    };
+  } else {
+    const match: any = { paymentStatus: "success", topupStatus: "success" };
+    const df = getDateFilter(r, s, e);
+    if (df) match.createdAt = df;
+
+    const leaderboard = await Order.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: { email: "$email", phone: "$phone" },
+          totalSpent: { $sum: "$price" },
+          totalOrders: { $sum: 1 },
+          lastOrderAt: { $max: "$createdAt" },
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          let: { email: "$_id.email", phone: "$_id.phone" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $or: [
+                    { $eq: ["$email", "$$email"] },
+                    { $eq: ["$phone", "$$phone"] },
+                  ],
+                },
+              },
+            },
+            { $project: { _id: 0, userId: 1, name: 1, email: 1, phone: 1 } },
+          ],
+          as: "user",
+        },
+      },
+      { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      { $sort: { totalSpent: -1 } },
+      {
+        $facet: {
+          data: [{ $skip: sk }, { $limit: l }],
+          totalCount: [{ $count: "count" }],
+        },
+      },
+    ]);
+    value = {
+      data: leaderboard[0]?.data || [],
+      total: leaderboard[0]?.totalCount[0]?.count || 0
+    };
+  }
+
+  if (leaderboardCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = leaderboardCache.keys().next().value;
+    if (oldestKey !== undefined) leaderboardCache.delete(oldestKey);
+  }
+  leaderboardCache.set(key, { value, expiresAt: now + LEADERBOARD_TTL_MS });
+  return value;
+}
 
 /* ================= AUTH (ANY USER) ================= */
 function verifyUser(req: Request) {

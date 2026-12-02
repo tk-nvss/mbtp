@@ -128,7 +128,7 @@ export async function PATCH(req) {
 
         await settings.save();
         revalidateTag("app-settings");
-        revalidatePath("/", "layout");
+        revalidatePath("/");
 
         return NextResponse.json({
             success: true,

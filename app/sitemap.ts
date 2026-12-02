@@ -3,7 +3,7 @@ import { BLOGS_DATA } from "@/lib/blogData";
 import { connectDB } from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 86400; // Revalidate once per day
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://mlbbtopup.in";
@@ -103,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
       headers: { "x-api-key": process.env.API_SECRET_KEY || "" },
-      next: { revalidate: 3600 },
+      next: { revalidate: 86400 },
     });
 
     if (response.ok) {
