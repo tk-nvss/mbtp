@@ -45,7 +45,10 @@ export default function Template({ children }: { children: React.ReactNode }) {
         duration: 0.22,
         ease: [0.16, 1, 0.3, 1], // Apple fluid easing: instant, snappy & smooth
       }}
-      style={{ willChange: "transform, opacity" }}
+      transformTemplate={(latest, generated) => {
+        if (latest.x === 0 && latest.y === 0) return "none";
+        return generated;
+      }}
       className="w-full"
     >
       {children}

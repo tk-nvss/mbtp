@@ -22,7 +22,7 @@ export default function HelpImagePopup() {
 
       {/* Overlay */}
       {open && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center px-4">
           
           {/* Modal */}
           <div className="relative bg-[var(--card)] rounded-xl max-w-md w-full p-4 shadow-xl">
