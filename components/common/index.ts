@@ -7,6 +7,9 @@ export type { CopyButtonProps } from "./CopyButton";
 export { default as SearchInput } from "./SearchInput";
 export type { SearchInputProps } from "./SearchInput";
 
+export { default as CatalogSearchBar } from "./CatalogSearchBar";
+export type { CatalogSearchBarProps } from "./CatalogSearchBar";
+
 export { default as EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
 

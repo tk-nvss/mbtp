@@ -7,6 +7,7 @@ import ShareButton from "@/app/marketplace/[slug]/ShareButton";
 
 interface IdCardProps {
   item: any;
+  viewMode?: "grid" | "list";
 }
 
 function getRentDisplay(rent: any) {
@@ -51,7 +52,7 @@ function getRentDisplay(rent: any) {
   };
 }
 
-export default function IdCard({ item }: IdCardProps) {
+export default function IdCard({ item, viewMode = "grid" }: IdCardProps) {
   const totalHeroes = item.heroes?.total ?? item.heroes;
   const totalSkins = item.skins?.total ?? item.skins;
   const collectionTier =
@@ -61,6 +62,94 @@ export default function IdCard({ item }: IdCardProps) {
 
   const isUnstocked = item.stockStatus === "unstocked";
   const rentDisplay = getRentDisplay(item.rent);
+
+  if (viewMode === "list") {
+    return (
+      <Link
+        href={`/marketplace/${item.slug || item.id}`}
+        className={`group relative rounded-2xl overflow-hidden border transition-all duration-200 flex items-center gap-3 p-2.5 sm:p-3 active:scale-[0.99] ${
+          isUnstocked
+            ? "bg-[var(--card)]/60 border-red-500/30 opacity-80"
+            : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--accent)]/60 hover:shadow-md"
+        }`}
+      >
+        <div className="relative w-24 h-20 sm:w-32 sm:h-22 rounded-xl overflow-hidden bg-black/20 shrink-0">
+          <Image
+            src={item.media?.images?.[0] || item.image || "/logo.png"}
+            alt={item.title || "Gaming ID"}
+            fill
+            unoptimized
+            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+              isUnstocked ? "grayscale-[40%]" : ""
+            }`}
+          />
+          {isUnstocked && (
+            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase bg-red-600 text-white">
+              OOS
+            </span>
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5 text-[var(--foreground)]">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {item.id && (
+              <span className="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-[var(--foreground)]/[0.06] border border-[var(--border)] text-[var(--muted)]">
+                {item.id}
+              </span>
+            )}
+            {collectionTier && (
+              <span className="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center gap-1">
+                <Crown size={9} />
+                {collectionTier}
+              </span>
+            )}
+            {item.account?.server && (
+              <span className="text-[9px] uppercase font-bold text-[var(--muted)] bg-[var(--foreground)]/[0.04] px-1.5 py-0.5 rounded border border-[var(--border)]">
+                {item.account.server}
+              </span>
+            )}
+          </div>
+
+          <h2 className="font-bold text-xs sm:text-sm leading-snug line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
+            {item.title}
+          </h2>
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2.5">
+              <span
+                className={`text-sm sm:text-base font-black leading-none ${
+                  isUnstocked ? "text-red-400 text-xs uppercase" : "text-[var(--accent)]"
+                }`}
+              >
+                {isUnstocked ? "Unstocked" : `₹${Number(item.price).toLocaleString("en-IN")}`}
+              </span>
+              {rentDisplay && (
+                <span
+                  className={`text-[10px] font-black leading-none ${
+                    rentDisplay.isRented ? "text-amber-500" : "text-emerald-500"
+                  }`}
+                >
+                  {rentDisplay.footerText}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <ShareButton
+                title={item.title}
+                price={item.price}
+                url={`/marketplace/${item.slug || item.id}`}
+                imageUrl={item.media?.images?.[0] || item.image}
+              />
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--accent)] to-blue-600 text-white flex items-center justify-center">
+                <ArrowUpRight size={14} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <Link
@@ -75,7 +164,7 @@ export default function IdCard({ item }: IdCardProps) {
                  }`}
     >
       {/* ── IMAGE THUMBNAIL ── */}
-      <div className="relative h-40 w-full overflow-hidden bg-black/20 shrink-0">
+      <div className="relative h-32 sm:h-36 w-full overflow-hidden bg-black/20 shrink-0">
         <Image
           src={item.media?.images?.[0] || item.image || "/logo.png"}
           alt={item.title || "Gaming ID"}
@@ -132,10 +221,10 @@ export default function IdCard({ item }: IdCardProps) {
       </div>
 
       {/* ── CLEAN CARD BODY ── */}
-      <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3 text-[var(--foreground)]">
-        <div className="space-y-1.5">
+      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between space-y-2 text-[var(--foreground)]">
+        <div className="space-y-1">
           {/* TITLE */}
-          <h2 className="font-bold text-sm leading-snug line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
+          <h2 className="font-bold text-xs sm:text-sm leading-snug line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
             {item.title}
           </h2>
 
@@ -158,14 +247,14 @@ export default function IdCard({ item }: IdCardProps) {
         </div>
 
         {/* PRICE & ACTION FOOTER */}
-        <div className="pt-2.5 border-t border-[var(--border)]/60 flex items-end justify-between">
+        <div className="pt-2 border-t border-[var(--border)]/60 flex items-end justify-between">
           <div>
             <div className="text-[9px] uppercase font-bold tracking-wider text-[var(--muted)]">
               {isUnstocked ? "Status" : "Buy Price"}
             </div>
             <div
-              className={`text-lg font-black leading-none mt-0.5 ${
-                isUnstocked ? "text-red-400 text-sm font-bold uppercase" : "text-[var(--accent)]"
+              className={`text-base font-black leading-none mt-0.5 ${
+                isUnstocked ? "text-red-400 text-xs font-bold uppercase" : "text-[var(--accent)]"
               }`}
             >
               {isUnstocked ? "Unstocked" : `₹${Number(item.price).toLocaleString("en-IN")}`}
@@ -190,8 +279,8 @@ export default function IdCard({ item }: IdCardProps) {
               </div>
             )}
 
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent)] to-blue-600 text-white shadow-sm shadow-[var(--accent)]/30 group-hover:scale-105 flex items-center justify-center transition-all">
-              <ArrowUpRight size={16} />
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--accent)] to-blue-600 text-white shadow-sm shadow-[var(--accent)]/30 group-hover:scale-105 flex items-center justify-center transition-all">
+              <ArrowUpRight size={14} />
             </div>
           </div>
         </div>

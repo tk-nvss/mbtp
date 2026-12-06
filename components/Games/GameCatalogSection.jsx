@@ -2,25 +2,39 @@
 
 import { useEffect, useMemo, useState, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { FiFilter, FiGrid, FiList, FiZap, FiPackage, FiLayers, FiAward, FiTag, FiSearch, FiX } from "react-icons/fi";
+import { FiZap, FiPackage, FiLayers, FiAward, FiTag } from "react-icons/fi";
 import GameGrid from "@/components/Games/GameGrid";
 import GameList from "@/components/Games/GameList";
 import FilterModal from "@/components/Games/FilterModal";
 import ServiceGridSection from "@/components/Games/ServiceGridSection";
 import { ProductCardSkeleton, ProductListSkeleton } from "@/components/Skeleton/Skeleton";
-import { EmptyState, SectionTitle } from "@/components/common";
+import { CatalogSearchBar, EmptyState, SectionTitle } from "@/components/common";
 import { Icons } from "@/components/icons";
 import api from "@/lib/axios";
 
-export default function GameCatalogSection() {
+export default function GameCatalogSection(props = {}) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-[var(--background)]" />}>
-      <GameCatalogContent />
+      <GameCatalogContent {...props} />
     </Suspense>
   );
 }
 
-function GameCatalogContent() {
+function GameCatalogContent({
+  hideSearchBar = false,
+  searchQuery: controlledSearchQuery,
+  onSearchChange,
+  viewMode: controlledViewMode,
+  onViewModeChange,
+  showFilter: controlledShowFilter,
+  onShowFilterChange,
+  sort: controlledSort,
+  onSortChange,
+  hideOOS: controlledHideOOS,
+  onHideOOSChange,
+  activeTab: controlledActiveTab,
+  onActiveTabChange,
+}) {
   /* ================= STATE ================= */
   const [category, setCategory] = useState([]);
   const [games, setGames] = useState([]);
@@ -33,14 +47,27 @@ function GameCatalogContent() {
   const [vouchers, setVouchers] = useState(null);
   const [services, setServices] = useState(null);
 
-  const [showFilter, setShowFilter] = useState(false);
-  const [sort, setSort] = useState("az");
-  const [hideOOS, setHideOOS] = useState(false);
-  const [viewMode, setViewMode] = useState("grid");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [internalShowFilter, setInternalShowFilter] = useState(false);
+  const [internalSort, setInternalSort] = useState("az");
+  const [internalHideOOS, setInternalHideOOS] = useState(false);
+  const [internalViewMode, setInternalViewMode] = useState("grid");
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") || "all";
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [internalActiveTab, setInternalActiveTab] = useState(initialTab);
+
+  const showFilter = controlledShowFilter !== undefined ? controlledShowFilter : internalShowFilter;
+  const setShowFilter = onShowFilterChange || setInternalShowFilter;
+  const sort = controlledSort !== undefined ? controlledSort : internalSort;
+  const setSort = onSortChange || setInternalSort;
+  const hideOOS = controlledHideOOS !== undefined ? controlledHideOOS : internalHideOOS;
+  const setHideOOS = onHideOOSChange || setInternalHideOOS;
+  const viewMode = controlledViewMode !== undefined ? controlledViewMode : internalViewMode;
+  const setViewMode = onViewModeChange || setInternalViewMode;
+  const searchQuery = controlledSearchQuery !== undefined ? controlledSearchQuery : internalSearchQuery;
+  const setSearchQuery = onSearchChange || setInternalSearchQuery;
+  const activeTab = controlledActiveTab !== undefined ? controlledActiveTab : internalActiveTab;
+  const setActiveTab = onActiveTabChange || setInternalActiveTab;
   const [loading, setLoading] = useState(true);
 
   /* ================= CONFIG ================= */
@@ -286,79 +313,19 @@ function GameCatalogContent() {
         </div>
 
         {/* ================= UNIFIED SEARCH & CONTROLS BAR ================= */}
-        <div className="relative flex items-center w-full h-10 sm:h-11 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-2 sm:px-2.5 mb-6 shadow-xs transition-all focus-within:border-[var(--accent)]/50 focus-within:ring-2 focus-within:ring-[var(--accent)]/10">
-          {/* SEARCH ICON */}
-          <FiSearch size={14} className="text-[var(--muted)]/50 shrink-0 ml-1 sm:ml-1.5" />
-
-          {/* SEARCH INPUT */}
-          <input
-            type="text"
+        {!hideSearchBar && (
+          <CatalogSearchBar
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={setSearchQuery}
             placeholder="Search games, passes & topups..."
-            className="flex-1 bg-transparent px-2.5 py-1 text-xs sm:text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]/40 min-w-0 font-sans"
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            onFilterClick={() => setShowFilter(true)}
+            activeFilterCount={activeFilterCount}
+            filterTitle="Filter games"
+            className="mb-6"
           />
-
-          {/* CLEAR (X) BUTTON */}
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.06] transition-colors mr-1 shrink-0 cursor-pointer"
-            >
-              <FiX size={13} />
-            </button>
-          )}
-
-          {/* VERTICAL DIVIDER */}
-          <div className="w-[1px] h-4.5 bg-[var(--border)] mx-1 shrink-0" />
-
-          {/* VIEW TOGGLE & FILTER CONTROLS */}
-          <div className="flex items-center gap-0.5 shrink-0">
-            {/* VIEW TOGGLE */}
-            {[
-              { id: "grid", icon: FiGrid, label: "Grid view" },
-              { id: "list", icon: FiList, label: "List view" },
-            ].map((mode) => (
-              <button
-                key={mode.id}
-                onClick={() => setViewMode(mode.id)}
-                aria-label={`Switch to ${mode.label}`}
-                title={mode.label}
-                className={`w-7.5 h-7.5 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl transition-all duration-200 cursor-pointer ${
-                  viewMode === mode.id
-                    ? "bg-[var(--foreground)] text-[var(--background)] shadow-xs"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
-                }`}
-              >
-                <mode.icon size={13} />
-              </button>
-            ))}
-
-            {/* DIVIDER BETWEEN TOGGLE AND FILTER */}
-            <div className="w-[1px] h-3.5 bg-[var(--border)]/70 mx-0.5 shrink-0" />
-
-            {/* FILTER BUTTON */}
-            <button
-              onClick={() => setShowFilter(true)}
-              aria-label="Open filter options"
-              title="Filter games"
-              className={`relative flex items-center justify-center w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-xl transition-all duration-200 cursor-pointer ${
-                activeFilterCount > 0
-                  ? "bg-[var(--accent)] text-white shadow-xs"
-                  : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
-              }`}
-            >
-              <FiFilter size={13} />
-              {activeFilterCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center bg-white text-black rounded-full text-[8px] font-black border border-[var(--card)]">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* ================= GAME CONTENT ================= */}
         <div className="space-y-6 sm:space-y-8">

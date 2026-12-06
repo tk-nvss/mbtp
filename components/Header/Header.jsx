@@ -290,15 +290,15 @@ export default function Header() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setUserMenuOpen((p) => !p)}
-                className="relative flex items-center justify-center w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full border border-[var(--border)]/60 bg-[var(--foreground)]/[0.04] hover:bg-[var(--foreground)]/[0.08] hover:border-[var(--accent)]/40 transition-all duration-200 cursor-pointer overflow-hidden group"
-                aria-label="User Menu"
-                title={user?.name || "Account"}
+                className="relative flex items-center justify-center w-9 h-9 rounded-xl border border-[var(--border)]/70 bg-[var(--card)]/90 hover:bg-[var(--foreground)]/[0.06] hover:border-[var(--accent)]/50 shadow-xs transition-all duration-200 cursor-pointer group"
+                aria-label="Menu"
+                title={user?.name || "Menu"}
               >
-                {user?.avatar ? (
-                  <Image src={user.avatar} alt={`${user.name || "User"} Profile Avatar`} width={28} height={28} unoptimized className="w-full h-full object-cover" />
-                ) : (
-                  <FiUser className="text-[var(--foreground)]/60 group-hover:text-[var(--foreground)] text-xs transition-colors" />
-                )}
+                <span className="flex flex-col items-end justify-center gap-[3.5px]" aria-hidden="true">
+                  <span className="w-4 h-[1.75px] rounded-full bg-[var(--foreground)]/85 group-hover:bg-[var(--accent)] transition-all duration-200" />
+                  <span className="w-3 h-[1.75px] rounded-full bg-[var(--accent)] group-hover:w-4 transition-all duration-200" />
+                  <span className="w-2 h-[1.75px] rounded-full bg-[var(--foreground)]/60 group-hover:w-3.5 group-hover:bg-[var(--foreground)] transition-all duration-200" />
+                </span>
               </motion.button>
 
               <>

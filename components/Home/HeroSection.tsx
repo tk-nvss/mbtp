@@ -14,11 +14,12 @@ import AAdsBanner from "@/components/Ads/AAdsBanner";
 import CustomWebBanner from "./CustomWebBanner";
 import GamesWebBanner from "./GamesWebBanner";
 import GiveawayBanner from "./GiveawayBanner";
+import { CatalogSearchBar } from "@/components/common";
 
 // Lazy-load below-fold & heavy components to reduce initial bundle
 const FlashSale = dynamic(() => import("./FlashSale"), { ssr: false });
 const HomeQuickActions = dynamic(() => import("./HomeQuickActions"), { ssr: false });
-const GameCatalogSection = dynamic(() => import("@/components/Games/GameCatalogSection"), { 
+const GameCatalogSection = dynamic<any>(() => import("@/components/Games/GameCatalogSection"), { 
   ssr: false,
   loading: () => <div className="min-h-screen w-full animate-pulse bg-[var(--background)]"></div>
 });
@@ -46,6 +47,18 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  // Top Store Search & Filter state (synced with GameCatalogSection)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [showFilter, setShowFilter] = useState(false);
+  const [sort, setSort] = useState("az");
+  const [hideOOS, setHideOOS] = useState(false);
+  const [activeTab, setActiveTab] = useState("all");
+
+  const activeFilterCount =
+    (sort !== "az" ? 1 : 0) + (hideOOS ? 1 : 0) + (activeTab !== "all" ? 1 : 0);
+  const isSearchingOrFiltering = searchQuery.trim().length > 0 || activeFilterCount > 0;
+
   useEffect(() => {
     if (activeBanners.length <= 1 || isPaused) return;
     const interval = setInterval(() => {
@@ -56,41 +69,72 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
 
   return (
     <>
-      {activeBanners.length > 0 && (
-        <div 
-          className="w-full max-w-7xl mx-auto overflow-hidden relative"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <div 
-            className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] w-full"
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-          >
-            {activeBanners.map((BannerNode, idx) => (
-              <div key={idx} className="w-full shrink-0">
-                {BannerNode}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-     
-      {bs.showGameBannerCarousel !== false && <GameBannerCarousel initialBanners={initialBanners} />}
-
-      <div className="space-y-1 mt-2">
-        <UserQuickSummary />
-        {bs.showStorySlider !== false && <StorySlider featuredItems={bs.featuredStoryItems} />}
-        {bs.showBattleRoyaleSection !== false && <BattleRoyaleSection />}
-        {bs.showFlashSale !== false && <FlashSale />}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-2.5 pb-1.5">
+        <CatalogSearchBar
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search games, passes & topups..."
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onFilterClick={() => setShowFilter(true)}
+          activeFilterCount={activeFilterCount}
+          filterTitle="Filter games"
+        />
       </div>
 
-      {bs.showHomeQuickActions !== false && (
-        <div className="space-y-1">
-          <HomeQuickActions />
-        </div>
+      {!isSearchingOrFiltering && (
+        <>
+          {activeBanners.length > 0 && (
+            <div 
+              className="w-full max-w-7xl mx-auto overflow-hidden relative"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+            >
+              <div 
+                className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] w-full"
+                style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+              >
+                {activeBanners.map((BannerNode, idx) => (
+                  <div key={idx} className="w-full shrink-0">
+                    {BannerNode}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+         
+          {bs.showGameBannerCarousel !== false && <GameBannerCarousel initialBanners={initialBanners} />}
+
+          <div className="space-y-1 mt-2">
+            <UserQuickSummary />
+            {bs.showStorySlider !== false && <StorySlider featuredItems={bs.featuredStoryItems} />}
+            {bs.showBattleRoyaleSection !== false && <BattleRoyaleSection />}
+            {bs.showFlashSale !== false && <FlashSale />}
+          </div>
+
+          {bs.showHomeQuickActions !== false && (
+            <div className="space-y-1">
+              <HomeQuickActions />
+            </div>
+          )}
+        </>
       )}
 
-      <GameCatalogSection />
+      <GameCatalogSection
+        hideSearchBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        showFilter={showFilter}
+        onShowFilterChange={setShowFilter}
+        sort={sort}
+        onSortChange={setSort}
+        hideOOS={hideOOS}
+        onHideOOSChange={setHideOOS}
+        activeTab={activeTab}
+        onActiveTabChange={setActiveTab}
+      />
 
       <SEOContent />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-center py-2">

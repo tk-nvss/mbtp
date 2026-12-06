@@ -5,14 +5,15 @@ import staticIds from "@/data/idsOnSell";
 import IdCard from "@/components/IdsOnSell/IdCard";
 import IdsFilterModal, { SortOption, GAME_CATEGORIES } from "@/components/IdsOnSell/IdsFilterModal";
 import SellAccountBanner from "@/components/IdsOnSell/SellAccountBanner";
-import { EmptyState, SectionTitle } from "@/components/common";
+import { CatalogSearchBar, EmptyState, SectionTitle } from "@/components/common";
 import { Icons } from "@/components/icons";
-import { FiSearch, FiX, FiSliders } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { IdsMarketplaceSkeleton } from "@/components/Skeleton/Skeleton";
 
 function IdsOnSellContent() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showFilter, setShowFilter] = useState(false);
   const [idsList, setIdsList] = useState<any[]>(staticIds || []);
 
@@ -45,7 +46,9 @@ function IdsOnSellContent() {
     };
   }, []);
 
-  const hasActiveFilter = rentOnly || sortBy !== "default" || selectedGame !== "all";
+  const activeFilterCount =
+    (rentOnly ? 1 : 0) + (sortBy !== "default" ? 1 : 0) + (selectedGame !== "all" ? 1 : 0);
+  const hasActiveFilter = activeFilterCount > 0;
 
   /* ================= FILTER & SORT LOGIC ================= */
   const filteredAndSortedIds = useMemo(() => {
@@ -105,6 +108,27 @@ function IdsOnSellContent() {
 
   return (
     <main className="min-h-screen p-4 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-5">
+      {/* ================= TOP SEARCH & FILTER BAR ================= */}
+      <CatalogSearchBar
+        value={search}
+        onChange={setSearch}
+        placeholder={
+          selectedGame === "coc"
+            ? "Search Clash of Clans IDs, tags..."
+            : selectedGame === "bgmi"
+            ? "Search BGMI IDs, tags..."
+            : selectedGame === "mlbb"
+            ? "Search MLBB IDs, skins, tags..."
+            : "Search IDs, skins, tags..."
+        }
+        onFilterClick={() => setShowFilter(true)}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        activeFilterCount={activeFilterCount}
+        filterAriaLabel="Filter and Sort"
+        filterTitle="Filter and Sort"
+      />
+
       {/* ================= SELL ACCOUNT BANNER ================= */}
       <SellAccountBanner />
 
@@ -113,63 +137,6 @@ function IdsOnSellContent() {
         title="IDS ON SALE"
         info="Browse verified, competition-ready gaming accounts for sale & rent"
       />
-
-      {/* ================= COMBINED SEARCH & FILTER BAR ================= */}
-      <div className="relative flex items-center w-full h-9 sm:h-9.5 rounded-full bg-[var(--card)] border border-[var(--border)] focus-within:border-[var(--accent)]/60 focus-within:ring-2 focus-within:ring-[var(--accent)]/15 transition-all shadow-xs px-3">
-        {/* Search Icon */}
-        <FiSearch className="text-[var(--muted)]/70 shrink-0 text-sm mr-2" />
-
-        {/* Search Text Input */}
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={
-            selectedGame === "coc"
-              ? "Search Clash of Clans IDs, tags..."
-              : selectedGame === "bgmi"
-              ? "Search BGMI IDs, tags..."
-              : selectedGame === "mlbb"
-              ? "Search MLBB IDs, skins, tags..."
-              : "Search IDs, skins, tags..."
-          }
-          className="w-full bg-transparent text-xs sm:text-[13px] text-[var(--foreground)] placeholder-[var(--muted)]/60 focus:outline-none"
-        />
-
-        {/* Clear Button (if search has value) */}
-        {search && (
-          <button
-            type="button"
-            onClick={() => setSearch("")}
-            className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--foreground)] transition-colors mr-1 cursor-pointer"
-            aria-label="Clear search"
-          >
-            <FiX size={12} />
-          </button>
-        )}
-
-        {/* Divider */}
-        <div className="h-4 w-[1px] bg-[var(--border)] shrink-0 mx-1.5" />
-
-        {/* Filter Button */}
-        <button
-          type="button"
-          onClick={() => setShowFilter(true)}
-          className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-            hasActiveFilter
-              ? "bg-[var(--accent)] text-white shadow-xs"
-              : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
-          }`}
-          aria-label="Filter and Sort"
-          title="Filter and Sort"
-        >
-          <FiSliders size={12} />
-          <span className="hidden sm:inline text-[10px]">Filter</span>
-          {hasActiveFilter && (
-            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          )}
-        </button>
-      </div>
 
       {/* ================= ACTIVE FILTER CHIPS (IF ANY) ================= */}
       {hasActiveFilter && (
@@ -234,11 +201,11 @@ function IdsOnSellContent() {
         </div>
       )}
 
-      {/* ================= GRID ================= */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* ================= GRID / LIST ================= */}
+      <div className={viewMode === "grid" ? "grid gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-2.5"}>
         {filteredAndSortedIds.length > 0 ? (
           filteredAndSortedIds.map((item: any) => (
-            <IdCard key={item._id || item.id} item={item} />
+            <IdCard key={item._id || item.id} item={item} viewMode={viewMode} />
           ))
         ) : (
           <div className="col-span-full py-8">
