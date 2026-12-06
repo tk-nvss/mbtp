@@ -49,7 +49,6 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
 
   // Top Store Search & Filter state (synced with GameCatalogSection)
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showFilter, setShowFilter] = useState(false);
   const [sort, setSort] = useState("az");
   const [hideOOS, setHideOOS] = useState(false);
@@ -74,8 +73,6 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
           value={searchQuery}
           onChange={setSearchQuery}
           placeholder="Search games, passes & topups..."
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
           onFilterClick={() => setShowFilter(true)}
           activeFilterCount={activeFilterCount}
           filterTitle="Filter games"
@@ -124,8 +121,6 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
         hideSearchBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
         showFilter={showFilter}
         onShowFilterChange={setShowFilter}
         sort={sort}

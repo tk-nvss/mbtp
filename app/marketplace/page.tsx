@@ -13,7 +13,6 @@ import { IdsMarketplaceSkeleton } from "@/components/Skeleton/Skeleton";
 function IdsOnSellContent() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showFilter, setShowFilter] = useState(false);
   const [idsList, setIdsList] = useState<any[]>(staticIds || []);
 
@@ -122,8 +121,6 @@ function IdsOnSellContent() {
             : "Search IDs, skins, tags..."
         }
         onFilterClick={() => setShowFilter(true)}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
         activeFilterCount={activeFilterCount}
         filterAriaLabel="Filter and Sort"
         filterTitle="Filter and Sort"
@@ -201,11 +198,11 @@ function IdsOnSellContent() {
         </div>
       )}
 
-      {/* ================= GRID / LIST ================= */}
-      <div className={viewMode === "grid" ? "grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4" : "flex flex-col gap-2.5"}>
+      {/* ================= GRID ================= */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
         {filteredAndSortedIds.length > 0 ? (
           filteredAndSortedIds.map((item: any) => (
-            <IdCard key={item._id || item.id} item={item} viewMode={viewMode} />
+            <IdCard key={item._id || item.id} item={item} />
           ))
         ) : (
           <div className="col-span-full py-8">

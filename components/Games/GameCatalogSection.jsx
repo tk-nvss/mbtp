@@ -318,8 +318,6 @@ function GameCatalogContent({
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder="Search games, passes & topups..."
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
             onFilterClick={() => setShowFilter(true)}
             activeFilterCount={activeFilterCount}
             filterTitle="Filter games"
