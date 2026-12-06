@@ -10,7 +10,7 @@ import StoreModeToggle from "./StoreModeToggle";
 import CustomWebBanner from "../Home/CustomWebBanner";
 import AAdsBanner from "../Ads/AAdsBanner";
 import api from "@/lib/axios";
-import { FiHeart, FiChevronRight, FiChevronDown, FiLogOut, FiCheckCircle, FiShield, FiZap, FiMenu, FiX, FiLayers, FiCompass, FiGrid, FiShoppingBag, FiMessageSquare, FiUser, FiUsers, FiKey, FiGift, FiAward, FiDownload, FiBell, FiCalendar, FiLogIn, FiLock } from "react-icons/fi";
+import { FiHeart, FiChevronRight, FiChevronDown, FiLogOut, FiCheckCircle, FiShield, FiZap, FiMenu, FiX, FiLayers, FiCompass, FiGrid, FiShoppingBag, FiMessageSquare, FiUser, FiUsers, FiKey, FiGift, FiAward, FiDownload, FiBell, FiCalendar, FiLogIn, FiLock, FiArrowUp } from "react-icons/fi";
 import { CopyButton, CatalogSearchBar } from "@/components/common";
 import { useSearchHeader } from "@/context/SearchHeaderContext";
 import { 
@@ -65,6 +65,7 @@ const HEADER_CONFIG = {
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const { searchConfig, isScrolled } = useSearchHeader();
   const showScrolledSearch = Boolean(isScrolled && searchConfig);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -186,8 +187,11 @@ export default function Header() {
     const onScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const isOver = window.scrollY > 20;
+          const y = window.scrollY;
+          const isOver = y > 20;
+          const isDeep = y > 320;
           setScrolled((prev) => (prev !== isOver ? isOver : prev));
+          setShowBackToTop((prev) => (prev !== isDeep ? isDeep : prev));
           ticking = false;
         });
         ticking = true;
@@ -268,14 +272,14 @@ export default function Header() {
           </div>
 
           {/* Middle section: Default Mode Switcher OR Compact Scrolled Search + Icon Toggle */}
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             {showScrolledSearch && searchConfig ? (
               <motion.div
                 key="scrolled-search-bar"
-                initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                initial={{ opacity: 0, y: -6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.96 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                 className="flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-1 sm:px-3"
               >
                 <CatalogSearchBar
@@ -283,8 +287,6 @@ export default function Header() {
                   value={searchConfig.query}
                   onChange={searchConfig.setQuery}
                   placeholder={searchConfig.compactPlaceholder || searchConfig.placeholder}
-                  onFilterClick={searchConfig.onOpenFilter}
-                  activeFilterCount={searchConfig.activeFilterCount}
                   className="flex-1 min-w-0 max-w-md"
                 />
                 <StoreModeToggle compact />
@@ -292,10 +294,10 @@ export default function Header() {
             ) : (
               <motion.div
                 key="default-mode-toggle"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 4, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 className="xl:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-auto z-20"
               >
                 <StoreModeToggle />
@@ -698,6 +700,24 @@ export default function Header() {
         </div>
       )}
 
+      {/* ================= SMALL BACK TO TOP BELOW HEADER ================= */}
+      <AnimatePresence>
+        {showBackToTop && !userMenuOpen && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: -8, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.92 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Back to top"
+            className="fixed top-[62px] left-1/2 -translate-x-1/2 z-[999] flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--card)]/90 backdrop-blur-xl border border-[var(--border)] shadow-md text-[10px] font-bold uppercase tracking-wider text-[var(--foreground)]/85 hover:text-[var(--accent)] hover:border-[var(--accent)]/50 active:scale-95 transition-colors cursor-pointer"
+          >
+            <FiArrowUp size={11} />
+            <span>Back to top</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

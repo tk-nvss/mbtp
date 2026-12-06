@@ -10,6 +10,9 @@ export type { SearchInputProps } from "./SearchInput";
 export { default as CatalogSearchBar } from "./CatalogSearchBar";
 export type { CatalogSearchBarProps } from "./CatalogSearchBar";
 
+export { default as TopSearchBar } from "./TopSearchBar";
+export type { TopSearchBarProps } from "./TopSearchBar";
+
 export { default as EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
 

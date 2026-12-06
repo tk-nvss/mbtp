@@ -14,8 +14,7 @@ import AAdsBanner from "@/components/Ads/AAdsBanner";
 import CustomWebBanner from "./CustomWebBanner";
 import GamesWebBanner from "./GamesWebBanner";
 import GiveawayBanner from "./GiveawayBanner";
-import { CatalogSearchBar } from "@/components/common";
-import { useSearchHeader } from "@/context/SearchHeaderContext";
+import { TopSearchBar } from "@/components/common";
 
 // Lazy-load below-fold & heavy components to reduce initial bundle
 const FlashSale = dynamic(() => import("./FlashSale"), { ssr: false });
@@ -59,23 +58,6 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
     (sort !== "az" ? 1 : 0) + (hideOOS ? 1 : 0) + (activeTab !== "all" ? 1 : 0);
   const isSearchingOrFiltering = searchQuery.trim().length > 0 || activeFilterCount > 0;
 
-  const { setSearchConfig, isScrolled } = useSearchHeader();
-
-  useEffect(() => {
-    setSearchConfig({
-      query: searchQuery,
-      setQuery: setSearchQuery,
-      placeholder: "Search games, passes & topups...",
-      compactPlaceholder: "Search games...",
-      onOpenFilter: () => setShowFilter(true),
-      activeFilterCount,
-    });
-  }, [searchQuery, activeFilterCount, setSearchConfig]);
-
-  useEffect(() => {
-    return () => setSearchConfig(null);
-  }, [setSearchConfig]);
-
   useEffect(() => {
     if (activeBanners.length <= 1 || isPaused) return;
     const interval = setInterval(() => {
@@ -86,20 +68,16 @@ export default function HeroSection({ bannerSettings, initialBanners }: { banner
 
   return (
     <>
-      <div
-        className={`max-w-7xl mx-auto px-4 sm:px-6 pt-2.5 pb-1.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isScrolled ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"
-        }`}
-      >
-        <CatalogSearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Search games, passes & topups..."
-          onFilterClick={() => setShowFilter(true)}
-          activeFilterCount={activeFilterCount}
-          filterTitle="Filter games"
-        />
-      </div>
+      <TopSearchBar
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder="Search games, passes & topups..."
+        compactPlaceholder="Search games..."
+        onFilterClick={() => setShowFilter(true)}
+        activeFilterCount={activeFilterCount}
+        filterTitle="Filter games"
+        className="max-w-7xl mx-auto px-4 sm:px-6 pt-2.5 pb-1.5"
+      />
 
       {!isSearchingOrFiltering && (
         <>
