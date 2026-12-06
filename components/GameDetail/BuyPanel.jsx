@@ -84,8 +84,8 @@ export default function BuyPanel({
                     </span>
                   </div>
 
-                  {/* Member Price (below) */}
-                  {activeItem.memberPrice && (
+                  {/* Member Price (hidden for now) */}
+                  {/* {activeItem.memberPrice && (
                     <div className="flex items-center gap-2 flex-wrap mt-1">
                       <Link
                         href="/games/membership/silver-membership"
@@ -97,7 +97,7 @@ export default function BuyPanel({
                         <span className="text-[9.5px] font-black text-[var(--foreground)] leading-none">₹{activeItem.memberPrice}</span>
                       </Link>
                     </div>
-                  )}
+                  )} */}
                 </div>
               </div>
 
