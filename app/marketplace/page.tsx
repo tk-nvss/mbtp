@@ -128,8 +128,10 @@ function IdsOnSellContent() {
         filterTitle="Filter and Sort"
       />
 
+      {/* ================= SELL ACCOUNT BANNER ================= */}
+      <SellAccountBanner />
+
       <SectionTitle
-        subtitle="VERIFIED MARKETPLACE"
         title="IDS ON SALE"
         info="Browse verified, competition-ready gaming accounts for sale & rent"
       />
@@ -213,9 +215,6 @@ function IdsOnSellContent() {
           </div>
         )}
       </div>
-
-      {/* ================= SELL ACCOUNT BANNER ================= */}
-      <SellAccountBanner />
 
       {/* ================= FILTER MODAL ================= */}
       {showFilter && (

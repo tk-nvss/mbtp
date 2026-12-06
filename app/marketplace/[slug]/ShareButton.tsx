@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Share2 } from "lucide-react";
 
 interface ShareButtonProps {
   title: string;
   price: number;
   url: string;
   imageUrl?: string;
+  compact?: boolean;
 }
 
 export default function ShareButton({
@@ -14,6 +16,7 @@ export default function ShareButton({
   price,
   url,
   imageUrl,
+  compact = false,
 }: ShareButtonProps) {
   const [sharing, setSharing] = useState(false);
 
@@ -81,6 +84,20 @@ export default function ShareButton({
     setSharing(false);
   };
 
+  if (compact) {
+    return (
+      <button
+        onClick={handleShare}
+        disabled={sharing}
+        title="Share Account"
+        aria-label="Share Account"
+        className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-[var(--border)] bg-[var(--background)]/70 hover:bg-[var(--accent)]/10 hover:border-[var(--accent)]/40 text-[var(--muted)] hover:text-[var(--accent)] flex items-center justify-center transition-all cursor-pointer shrink-0"
+      >
+        <Share2 size={11} />
+      </button>
+    );
+  }
+
   return (
     <button
       onClick={handleShare}
@@ -89,13 +106,7 @@ export default function ShareButton({
       aria-label="Share Account"
       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-xs font-bold text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 transition-all cursor-pointer"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 32 32"
-        className="w-3.5 h-3.5 fill-current text-emerald-400 shrink-0"
-      >
-        <path d="M16.003 3.2c-7.05 0-12.8 5.75-12.8 12.8 0 2.256.587 4.453 1.707 6.395L3.2 28.8l6.57-1.723A12.71 12.71 0 0 0 16.003 28.8c7.05 0 12.8-5.75 12.8-12.8 0-7.05-5.75-12.8-12.8-12.8z" />
-      </svg>
+      <Share2 size={13} className="text-[var(--accent)] shrink-0" />
       <span>Share</span>
     </button>
   );

@@ -145,9 +145,40 @@ export default async function Page({ params }: PageProps) {
               rent={rent}
             />
 
-            {/* ── SPECS, SERVER, REBIND & HIGHLIGHTS (DISPLAYED DIRECTLY UNDER IMAGES) ── */}
-            <div className="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3.5 shadow-xs">
-              {/* Bullet Points Specifications (Clean & Generic Multi-Game) */}
+            {/* ── SPECS, SERVER, REBIND & HIGHLIGHTS (ORGANIZED SINGLE CARD) ── */}
+            <div className="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 sm:p-4 space-y-3 shadow-xs">
+              {/* Top Info Bar: Server & Login Verification */}
+              <div className="grid grid-cols-2 gap-2 pb-3 border-b border-[var(--border)]/60">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)]/20 flex items-center justify-center text-[var(--accent)] shrink-0">
+                    <Server size={13} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[var(--muted)] leading-none mb-0.5">
+                      Server
+                    </div>
+                    <div className="text-xs font-black text-[var(--foreground)] truncate">
+                      {item.account?.server || "India"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 min-w-0 pl-2 border-l border-[var(--border)]/60">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+                    <Lock size={13} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[var(--muted)] leading-none mb-0.5">
+                      Security
+                    </div>
+                    <div className="text-xs font-black text-emerald-500 truncate">
+                      {item.account?.loginType ? `${item.account.loginType} Verified` : "100% Safe Rebind"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bullet Points Specifications */}
               {(() => {
                 const bullets: string[] = (item.bulletPoints && item.bulletPoints.length > 0)
                   ? item.bulletPoints
@@ -157,18 +188,23 @@ export default async function Page({ params }: PageProps) {
 
                 if (bullets.length > 0) {
                   return (
-                    <div className="space-y-2.5 p-3.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)]">
-                      <div className="text-[11px] font-black uppercase tracking-wider text-[var(--foreground)] flex items-center justify-between">
-                        <span className="flex items-center gap-1.5">
-                          <BadgeCheck size={14} className="text-emerald-400" />
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-[var(--muted)] flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-[var(--foreground)]">
+                          <BadgeCheck size={13} className="text-emerald-500" />
                           <span>Account Specifications</span>
                         </span>
-                        <span className="text-[10px] text-[var(--muted)] font-bold">{bullets.length} Key Features</span>
+                        <span className="text-[9.5px] text-[var(--muted)] font-bold">
+                          {bullets.length} {bullets.length === 1 ? "Feature" : "Features"}
+                        </span>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {bullets.map((b, bIdx) => (
-                          <div key={bIdx} className="flex items-start gap-2 text-xs font-semibold text-[var(--foreground)]">
-                            <span className="text-[var(--accent)] font-black text-sm shrink-0 leading-none mt-0.5">•</span>
+                          <div
+                            key={bIdx}
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)] py-1 px-2 rounded-lg bg-[var(--foreground)]/[0.03]"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                             <span className="leading-snug">{b}</span>
                           </div>
                         ))}
@@ -311,27 +347,19 @@ export default async function Page({ params }: PageProps) {
                 );
               })()}
 
-              {/* Server, Safe Rebind & Highlight Tags */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[var(--border)]/60 text-xs font-semibold">
-                <span className="px-3 py-1 rounded-full bg-[var(--foreground)]/[0.04] border border-[var(--border)] flex items-center gap-1.5 text-[var(--foreground)]">
-                  <Server size={12} className="text-[var(--accent)]" />
-                  <span>{item.account?.server || "India"} Server</span>
-                </span>
-
-                <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center gap-1.5">
-                  <Lock size={12} />
-                  <span>{item.account?.loginType ? `${item.account.loginType} Verified` : "100% Safe Rebind"}</span>
-                </span>
-
-                {tags.map((tag: string, i: number) => (
-                  <span
-                    key={i}
-                    className="px-2.5 py-1 rounded-full bg-[var(--foreground)]/[0.03] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+              {/* Highlight Tags */}
+              {tags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--border)]/60 text-[11px] font-semibold">
+                  {tags.map((tag: string, i: number) => (
+                    <span
+                      key={i}
+                      className="px-2.5 py-0.5 rounded-full bg-[var(--foreground)]/[0.04] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               {/* Description Text */}
               {details && (

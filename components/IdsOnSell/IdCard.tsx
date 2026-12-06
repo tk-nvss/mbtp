@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Crown, Clock, XCircle } from "lucide-react";
+import { ArrowUpRight, Crown, Clock, XCircle, Globe } from "lucide-react";
 import ShareButton from "@/app/marketplace/[slug]/ShareButton";
 
 interface IdCardProps {
@@ -166,7 +166,7 @@ export default function IdCard({ item, viewMode = "grid" }: IdCardProps) {
                  }`}
     >
       {/* ── IMAGE THUMBNAIL ── */}
-      <div className="relative h-24 sm:h-36 w-full overflow-hidden bg-black/20 shrink-0">
+      <div className="relative h-20 sm:h-32 w-full overflow-hidden bg-black/20 shrink-0">
         <Image
           src={item.media?.images?.[0] || item.image || "/logo.png"}
           alt={item.title || "Gaming ID"}
@@ -225,7 +225,7 @@ export default function IdCard({ item, viewMode = "grid" }: IdCardProps) {
       </div>
 
       {/* ── CLEAN CARD BODY ── */}
-      <div className="p-2 sm:p-3 flex-1 flex flex-col justify-between space-y-1.5 sm:space-y-2 text-[var(--foreground)] min-w-0">
+      <div className="p-2 sm:p-2.5 flex-1 flex flex-col justify-between space-y-1 sm:space-y-1.5 text-[var(--foreground)] min-w-0">
         <div className="space-y-1 min-w-0">
           {/* TITLE */}
           <h2 className="font-bold text-[11px] sm:text-sm leading-snug line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
@@ -236,13 +236,15 @@ export default function IdCard({ item, viewMode = "grid" }: IdCardProps) {
           <div className="flex items-center justify-between gap-1 min-w-0">
             <div className="min-w-0 truncate">
               {item.account?.server && (
-                <span className="inline-block text-[8px] sm:text-[10px] uppercase font-bold text-[var(--muted)] bg-[var(--foreground)]/[0.04] px-1.5 sm:px-2 py-0.5 rounded border border-[var(--border)] truncate max-w-full">
-                  {item.account.server}
+                <span className="inline-flex items-center gap-1 text-[8px] sm:text-[10px] uppercase font-bold text-[var(--muted)] bg-[var(--foreground)]/[0.04] px-1.5 sm:px-2 py-0.5 rounded border border-[var(--border)] truncate max-w-full">
+                  <Globe size={9} className="shrink-0 opacity-70" />
+                  <span className="truncate">{item.account.server}</span>
                 </span>
               )}
             </div>
             <div className="shrink-0">
               <ShareButton
+                compact
                 title={item.title}
                 price={item.price}
                 url={`/marketplace/${item.slug || item.id}`}
@@ -253,7 +255,7 @@ export default function IdCard({ item, viewMode = "grid" }: IdCardProps) {
         </div>
 
         {/* PRICE & ACTION FOOTER */}
-        <div className="pt-1.5 sm:pt-2 border-t border-[var(--border)]/60 flex items-end justify-between gap-1 min-w-0">
+        <div className="pt-1 sm:pt-1.5 border-t border-[var(--border)]/60 flex items-end justify-between gap-1 min-w-0">
           <div className="min-w-0">
             <div className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)]">
               {isUnstocked ? "Status" : "Buy Price"}
@@ -285,8 +287,8 @@ export default function IdCard({ item, viewMode = "grid" }: IdCardProps) {
               </div>
             )}
 
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[var(--accent)] to-blue-600 text-white shadow-sm shadow-[var(--accent)]/30 group-hover:scale-105 flex items-center justify-center transition-all">
-              <ArrowUpRight size={13} />
+            <div className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 rounded-full bg-gradient-to-br from-[var(--accent)] to-blue-600 text-white shadow-sm shadow-[var(--accent)]/30 group-hover:scale-105 flex items-center justify-center transition-all">
+              <ArrowUpRight size={12} />
             </div>
           </div>
         </div>
