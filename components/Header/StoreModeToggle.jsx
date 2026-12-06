@@ -4,23 +4,29 @@ import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Gamepad2, Store } from "lucide-react";
+import { useSearchHeader } from "@/context/SearchHeaderContext";
 
 export default function StoreModeToggle({ compact = false }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const { triggerModeSplash } = useSearchHeader();
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    router.prefetch("/");
+    router.prefetch("/marketplace");
+  }, [router]);
 
   const isTradeActive = Boolean(pathname?.startsWith("/marketplace") || pathname?.startsWith("/idsonsell"));
   const isTopupActive = !isTradeActive;
 
   const handleToggle = (mode) => {
     if (mode === "topup" && !isTopupActive) {
+      triggerModeSplash("store");
       router.push("/");
     } else if (mode === "trade" && !isTradeActive) {
+      triggerModeSplash("trade");
       router.push("/marketplace");
     }
   };
