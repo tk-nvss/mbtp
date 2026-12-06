@@ -8,7 +8,7 @@ import {
   LifeBuoy,
   Wallet,
   BookOpen,
-  Zap,
+  Trophy,
 } from "lucide-react";
 
 /* ===================== CONFIG ===================== */
@@ -18,8 +18,8 @@ const quickActions = [
   { title: "Orders", href: "/dashboard/orders", icon: Inbox, color: "#64748b" },
   { title: "Support", href: "/dashboard/support", icon: LifeBuoy, color: "#06b6d4" },
   { title: "Wallet", href: "/dashboard/wallet", icon: Wallet, color: "#10b981" },
-  { title: "Blog", href: "/blog", icon: BookOpen, color: "#eab308", isHighlight: true },
-  { title: "Earn", href: "/dashboard/coins", icon: Zap, color: "#a855f7", isHighlight: true },
+  { title: "Blog", href: "/blog", icon: BookOpen, color: "#eab308" },
+  { title: "Tournament", href: "/tournament", icon: Trophy, color: "#a855f7", isHighlight: true },
 ];
 
 /* ===================== COMPONENT ===================== */

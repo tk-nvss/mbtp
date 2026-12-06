@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { FiArrowUpRight } from "react-icons/fi";
 import { useBuyStore } from "@/store/useBuyStore";
+import { SectionTitle } from "@/components/common";
 
 const DEFAULT_FEATURED_ITEMS = [
   {
@@ -75,42 +76,14 @@ export default function StorySlider({ featuredItems = [] }) {
     <section className="relative py-3 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Section Heading */}
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-5 h-5 shrink-0"
-              aria-hidden="true"
-            >
-              {/* Trophy cup */}
-              <path
-                d="M7 4H17V10.5C17 13.26 14.76 15.5 12 15.5C9.24 15.5 7 13.26 7 10.5V4Z"
-                fill="#f59e0b"
-              />
-              {/* Trophy handles */}
-              <path
-                d="M7 5.5H4.5C3.95 5.5 3.5 5.95 3.5 6.5V8C3.5 9.66 4.84 11 6.5 11H7"
-                stroke="#f59e0b"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M17 5.5H19.5C20.05 5.5 20.5 5.95 20.5 6.5V8C20.5 9.66 19.16 11 17.5 11H17"
-                stroke="#f59e0b"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-              {/* Highlight & stem/base */}
-              <path d="M9.5 6.5H12.5L11.5 11.5H9.5V6.5Z" fill="#fde68a" fillOpacity="0.65" />
-              <rect x="10.75" y="15" width="2.5" height="3.2" fill="#d97706" />
-              <rect x="8" y="18" width="8" height="2.4" rx="1.2" fill="#f59e0b" />
-            </svg>
-            <h2 className="text-sm sm:text-base font-black tracking-tight text-[var(--foreground)]">
-              Most Selling Items
-            </h2>
-          </div>
+        <div className="mb-3">
+          <SectionTitle
+            as="h2"
+            size="sm"
+            title="MOST SELLING ITEMS"
+            highlight="ITEMS"
+            pulse
+          />
         </div>
 
         {/* Horizontal Product Strip */}
@@ -136,7 +109,7 @@ export default function StorySlider({ featuredItems = [] }) {
                     image: item.image || "",
                   })
                 }
-                className="group relative overflow-hidden shrink-0 snap-start min-w-[218px] sm:min-w-[238px] rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/50 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(var(--accent-rgb),0.28)] transition-all duration-200 p-3 flex items-center gap-3"
+                className="group relative overflow-hidden shrink-0 snap-start min-w-[186px] sm:min-w-[208px] rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/50 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(var(--accent-rgb),0.28)] transition-all duration-200 p-2.5 flex items-center gap-2.5"
               >
                 {/* Decorative corner SVG 3D isometric cube wireframe */}
                 <svg
@@ -159,7 +132,7 @@ export default function StorySlider({ featuredItems = [] }) {
                 </svg>
 
                 {/* Item Image floating over a 3D isometric pedestal SVG */}
-                <div className="relative w-14 h-14 sm:w-[60px] sm:h-[60px] shrink-0 flex items-center justify-center">
+                <div className="relative w-12 h-12 sm:w-[54px] sm:h-[54px] shrink-0 flex items-center justify-center">
                   {/* 3D Isometric Pedestal SVG */}
                   <svg
                     viewBox="0 0 64 64"

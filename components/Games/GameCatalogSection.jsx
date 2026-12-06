@@ -305,7 +305,6 @@ function GameCatalogContent({
           <SectionTitle
             as="h1"
             size="sm"
-            subtitle="INSTANT TOP-UP"
             title="GAME CATALOG"
             highlight="CATALOG"
             pulse

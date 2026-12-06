@@ -39,7 +39,6 @@ const HEADER_CONFIG = {
 
   userMenu: {
     common: [
-      { label: "Events Calendar", href: "#", icon: <FiCalendar size={20} />, desc: "Tournaments & Schedule", colorClass: "text-blue-400", isHighlight: true, comingSoon: true },
       { label: "My Orders", href: "/dashboard/orders", icon: <FiShoppingBag size={20} />, desc: "Track your top-ups", colorClass: "text-cyan-400" },
       { label: "My Wallet", href: "/dashboard/wallet", icon: <FiLayers size={20} />, desc: "Balance & Recharge", colorClass: "text-pink-400" },
 
@@ -55,6 +54,7 @@ const HEADER_CONFIG = {
       // Remaining list
       { label: "My Profile", href: "/dashboard/me", icon: <FiUser size={18} />, desc: "View & Edit Profile", colorClass: "text-[var(--foreground)]/80" },
       { label: "Support", href: "/dashboard/support", icon: <FiMessageSquare size={18} />, desc: "Get help 24/7", colorClass: "text-sky-400" },
+      { label: "Events Calendar", href: "#", icon: <FiCalendar size={18} />, desc: "Tournaments & Schedule", colorClass: "text-blue-400", isHighlight: true, comingSoon: true },
     ],
     roles: {
       owner: { label: "Admin Console", href: "/owner-panal", icon: <FiZap size={18} />, colorClass: "text-purple-400" },
@@ -69,6 +69,7 @@ export default function Header() {
   const { searchConfig, isScrolled } = useSearchHeader();
   const showScrolledSearch = Boolean(isScrolled && searchConfig);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [earningOpen, setEarningOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   
   // Zustand state
@@ -509,9 +510,9 @@ export default function Header() {
                         </div>
 
                         <div className="space-y-1">
-                          {/* Main Row: Highlighted Events Calendar + Orders & Wallet */}
+                          {/* Main Row: Orders & Wallet */}
                           <div className="flex flex-col gap-1.5 mb-1.5">
-                            {HEADER_CONFIG.userMenu.common.slice(0, 3).map((item) => {
+                            {HEADER_CONFIG.userMenu.common.slice(0, 2).map((item) => {
                               const isEventCalendar = item.label === "Events Calendar";
                               const isEventHighlight = item.isHighlight || isEventCalendar;
 
@@ -571,34 +572,77 @@ export default function Header() {
                             })}
                           </div>
 
-                          {/* Row 1: 3 Items in 1 Row (Earn BBC, Redeem Code, Refer & Earn) */}
-                          <div className="grid grid-cols-3 gap-1.5 mb-1.5">
-                            {HEADER_CONFIG.userMenu.common.slice(3, 6).map((item) => (
-                              <Link
-                                key={item.label}
-                                href={item.href}
-                                onClick={() => setUserMenuOpen(false)}
-                                className="relative flex items-center gap-1.5 py-2 px-2 rounded-2xl bg-[var(--card)] shadow-sm border border-transparent hover:border-[var(--accent)]/30 hover:shadow-md transition-all group overflow-hidden text-left"
-                              >
-                                <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                                <div className={`shrink-0 transition-transform group-hover:scale-110 relative z-10 ${item.colorClass || "text-[var(--foreground)]"}`}>
-                                  {item.icon}
+                          {/* Collapsible Section: Earning (Earn BBC, Redeem Code, Refer & Earn) */}
+                          <div className="mb-1.5 rounded-2xl bg-[var(--card)] border border-[var(--border)]/60 overflow-hidden shadow-sm">
+                            <button
+                              type="button"
+                              onClick={() => setEarningOpen((prev) => !prev)}
+                              aria-expanded={earningOpen}
+                              className="w-full flex items-center justify-between p-2.5 hover:bg-[var(--foreground)]/[0.03] transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="shrink-0 text-yellow-400 transition-transform group-hover:scale-110">
+                                  <FiZap size={16} />
                                 </div>
-                                <div className="min-w-0 flex-1 relative z-10">
-                                  <p className="text-[8px] sm:text-[8.5px] font-black text-[var(--foreground)] leading-tight uppercase tracking-tight truncate">
-                                    {item.label}
+                                <div className="text-left min-w-0">
+                                  <p className="text-[11px] font-black uppercase tracking-widest text-[var(--foreground)] leading-none mb-1">
+                                    Earning
                                   </p>
-                                  <p className="text-[6.5px] sm:text-[7px] text-[var(--muted)] font-bold uppercase tracking-tight truncate leading-none mt-0.5">
-                                    {item.desc}
+                                  <p className="text-[9px] text-[var(--muted)] font-bold uppercase tracking-widest truncate leading-none">
+                                    Tasks, Redeem & Refer
                                   </p>
                                 </div>
-                              </Link>
-                            ))}
+                              </div>
+                              <FiChevronDown
+                                size={15}
+                                className={`text-[var(--muted)] shrink-0 transition-transform duration-200 ${
+                                  earningOpen ? "rotate-180 text-[var(--accent)]" : ""
+                                }`}
+                              />
+                            </button>
+
+                            <AnimatePresence initial={false}>
+                              {earningOpen && (
+                                <motion.div
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: "auto", opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                  className="overflow-hidden border-t border-[var(--border)]/60"
+                                >
+                                  <div className="p-1.5 space-y-1 bg-[var(--background)]/40">
+                                    {HEADER_CONFIG.userMenu.common.slice(2, 5).map((item) => (
+                                      <Link
+                                        key={item.label}
+                                        href={item.href}
+                                        onClick={() => setUserMenuOpen(false)}
+                                        className="flex items-center justify-between p-2 rounded-xl hover:bg-[var(--card)] border border-transparent hover:border-[var(--accent)]/30 transition-all group"
+                                      >
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                          <div className={`shrink-0 transition-transform group-hover:scale-110 ${item.colorClass || "text-[var(--foreground)]"}`}>
+                                            {item.icon}
+                                          </div>
+                                          <div className="min-w-0">
+                                            <p className="text-[10.5px] font-black uppercase tracking-wider text-[var(--foreground)] truncate leading-none mb-0.5">
+                                              {item.label}
+                                            </p>
+                                            <p className="text-[8.5px] text-[var(--muted)] font-bold uppercase tracking-wider truncate leading-none">
+                                              {item.desc}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <FiChevronRight size={13} className="text-[var(--muted)]/60 group-hover:text-[var(--accent)] shrink-0" />
+                                      </Link>
+                                    ))}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
                           </div>
 
                           {/* Row 2: 2 Items in 1 Row (Tournaments and API) */}
                           <div className="grid grid-cols-2 gap-1.5 mb-1.5">
-                            {HEADER_CONFIG.userMenu.common.slice(6, 8).map((item) => (
+                            {HEADER_CONFIG.userMenu.common.slice(5, 7).map((item) => (
                               <Link
                                 key={item.label}
                                 href={item.href}
@@ -623,20 +667,47 @@ export default function Header() {
                             ))}
                           </div>
 
-                          {/* Remaining items list: Profile & Support */}
+                          {/* Remaining items list: Profile, Support & Events Calendar */}
                           <div className="flex flex-col gap-0.5">
-                            {HEADER_CONFIG.userMenu.common.slice(8).map((item) => (
-                              <Link key={item.label} href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined} onClick={() => setUserMenuOpen(false)} className="flex items-center justify-between py-2 px-3 rounded-2xl bg-transparent hover:bg-[var(--card)] hover:shadow-sm transition-all group">
-                                <div className="flex items-center gap-2.5">
-                                  <div className={`shrink-0 transition-transform group-hover:scale-110 ${item.colorClass || "text-[var(--muted)] group-hover:text-[var(--accent)]"}`}>{item.icon}</div>
-                                  <div className="flex flex-col">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)] leading-none mb-0.5">{item.label}</p>
-                                    <p className="text-[9px] text-[var(--muted)] font-bold uppercase tracking-widest leading-none">{item.desc}</p>
+                            {HEADER_CONFIG.userMenu.common.slice(7).map((item) => {
+                              if (item.comingSoon) {
+                                return (
+                                  <div
+                                    key={item.label}
+                                    className="relative flex items-center justify-between p-2.5 mt-1 rounded-2xl shadow-sm transition-all overflow-hidden bg-blue-500/[0.05] border border-blue-500/20 opacity-80 cursor-not-allowed select-none"
+                                    title="Coming Soon"
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0 flex-1 relative z-10">
+                                      <div className={`shrink-0 ${item.colorClass || "text-blue-400"}`}>
+                                        {item.icon}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="text-[11px] font-black uppercase tracking-widest text-[var(--foreground)] truncate leading-none mb-1 flex items-center gap-1.5">
+                                          {item.label}
+                                          <span className="px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                                            Coming Soon
+                                          </span>
+                                        </p>
+                                        <p className="text-[9px] text-[var(--muted)] font-bold uppercase tracking-widest truncate leading-none">{item.desc}</p>
+                                      </div>
+                                    </div>
                                   </div>
-                                </div>
-                                <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all" />
-                              </Link>
-                            ))}
+                                );
+                              }
+
+                              return (
+                                <Link key={item.label} href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined} onClick={() => setUserMenuOpen(false)} className="flex items-center justify-between py-2 px-3 rounded-2xl bg-transparent hover:bg-[var(--card)] hover:shadow-sm transition-all group">
+                                  <div className="flex items-center gap-2.5">
+                                    <div className={`shrink-0 transition-transform group-hover:scale-110 ${item.colorClass || "text-[var(--muted)] group-hover:text-[var(--accent)]"}`}>{item.icon}</div>
+                                    <div className="flex flex-col">
+                                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)] leading-none mb-0.5">{item.label}</p>
+                                      <p className="text-[9px] text-[var(--muted)] font-bold uppercase tracking-widest leading-none">{item.desc}</p>
+                                    </div>
+                                  </div>
+                                  <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all" />
+                                </Link>
+                              );
+                            })}
                           </div>
                         </div>
 

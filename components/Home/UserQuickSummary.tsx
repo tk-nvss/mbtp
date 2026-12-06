@@ -111,11 +111,11 @@ export default function UserQuickSummary() {
   return (
     <section className="relative py-2 px-4">
       <div className="max-w-7xl mx-auto">
-        <div className="rounded-2xl border border-[var(--border)]/80 bg-[var(--card)]/95 p-3 sm:p-3.5 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+        <div className="rounded-2xl border border-blue-500/20 dark:border-white/10 bg-gradient-to-br from-blue-500/[0.06] via-[var(--card)] to-emerald-500/[0.06] p-2.5 sm:p-3.5 shadow-[0_6px_24px_-8px_rgba(37,99,235,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
           {/* Top / Left: Non-clickable Wallet & Total Orders */}
-          <div className="grid grid-cols-2 md:flex md:items-center gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 md:flex md:items-center gap-2 sm:gap-3">
             {/* Wallet */}
-            <div className="flex items-center gap-2.5 md:min-w-[150px]">
+            <div className="flex items-center gap-2.5 md:min-w-[155px] rounded-xl bg-blue-500/[0.08] border border-blue-500/20 px-2.5 py-2">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -132,7 +132,7 @@ export default function UserQuickSummary() {
                 <circle cx="16" cy="12" r="1" fill="#ffffff" />
               </svg>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold text-[var(--muted)] leading-none mb-1">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 leading-none mb-1">
                   Wallet
                 </p>
                 <p className="text-sm sm:text-base font-black text-[var(--foreground)] tabular-nums truncate">
@@ -142,7 +142,7 @@ export default function UserQuickSummary() {
             </div>
 
             {/* Total Orders */}
-            <div className="flex items-center gap-2.5 md:min-w-[140px]">
+            <div className="flex items-center gap-2.5 md:min-w-[150px] rounded-xl bg-emerald-500/[0.08] border border-emerald-500/20 px-2.5 py-2">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -169,7 +169,7 @@ export default function UserQuickSummary() {
                 />
               </svg>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold text-[var(--muted)] leading-none mb-1">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 leading-none mb-1">
                   Total Orders
                 </p>
                 <p className="text-sm sm:text-base font-black text-[var(--foreground)] tabular-nums truncate">
@@ -180,7 +180,7 @@ export default function UserQuickSummary() {
           </div>
 
           {/* Bottom / Right: Last Order + Reorder */}
-          <div className="flex items-center justify-between md:justify-end gap-3 pt-2.5 md:pt-0 border-t md:border-t-0 border-[var(--border)]/60">
+          <div className="flex items-center justify-between md:justify-end gap-3 rounded-xl bg-[var(--background)]/75 border border-[var(--border)]/80 px-2.5 py-2 md:px-3">
             {!isAuthenticated ? (
               <div className="flex items-center justify-between w-full md:w-auto gap-3">
                 <span className="text-xs text-[var(--muted)] font-medium">Login to view orders</span>
@@ -197,7 +197,7 @@ export default function UserQuickSummary() {
               <>
                 <div className="min-w-0 text-left md:text-right">
                   <div className="flex items-center md:justify-end gap-1.5">
-                    <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--foreground)]/[0.06] text-[var(--muted)] shrink-0">
+                    <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent)] border border-[var(--accent)]/25 shrink-0">
                       Last
                     </span>
                     <p className="text-[11px] sm:text-xs font-bold text-[var(--foreground)] truncate max-w-[140px] sm:max-w-[180px]">
