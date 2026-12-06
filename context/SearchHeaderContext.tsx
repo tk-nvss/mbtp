@@ -41,7 +41,7 @@ export function SearchHeaderProvider({ children }: { children: React.ReactNode }
     splashTimerRef.current = setTimeout(() => {
       setSwitchingMode(null);
       splashTimerRef.current = null;
-    }, 420);
+    }, 520);
   }, []);
 
   useEffect(() => {
@@ -73,47 +73,109 @@ export function SearchHeaderProvider({ children }: { children: React.ReactNode }
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const isTrade = switchingMode === "trade";
+
   return (
     <SearchHeaderContext.Provider value={{ searchConfig, setSearchConfig, isScrolled, triggerModeSplash }}>
       {children}
 
-      {/* Quick Binance-style Mode Switch Splash Overlay */}
+      {/* Smooth Binance-style Mode Switch Splash Overlay */}
       <AnimatePresence>
         {switchingMode && (
           <motion.div
             key={`mode-splash-${switchingMode}`}
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[99999] pointer-events-none flex flex-col items-center justify-center bg-[var(--background)]/92 backdrop-blur-2xl"
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[99999] pointer-events-none flex flex-col items-center justify-center bg-[var(--background)] overflow-hidden"
           >
-            <div className="absolute w-56 h-56 rounded-full bg-[var(--accent)]/20 blur-3xl pointer-events-none" />
-
+            {/* Moving Ambient Gradient Orbs */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.88, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex flex-col items-center text-center gap-2.5"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-blue-600 text-white shadow-[0_10px_28px_-6px_rgba(var(--accent-rgb),0.55)] border border-white/20 flex items-center justify-center">
-                {switchingMode === "store" ? (
-                  <Gamepad2 size={26} strokeWidth={2.2} />
-                ) : (
-                  <Store size={26} strokeWidth={2.2} />
-                )}
+              initial={{ x: isTrade ? 60 : -60, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className={`absolute w-72 h-72 rounded-full blur-3xl pointer-events-none ${
+                isTrade ? "bg-emerald-500/18" : "bg-blue-500/18"
+              }`}
+            />
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1.15, opacity: 0.7 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="absolute w-48 h-48 rounded-full bg-[var(--accent)]/15 blur-2xl pointer-events-none"
+            />
+
+            <div className="relative flex flex-col items-center text-center gap-3.5">
+              {/* Animated Icon Assembly */}
+              <div className="relative flex items-center justify-center">
+                {/* Expanding Pulse Ripple */}
+                <motion.div
+                  initial={{ scale: 0.85, opacity: 0.6 }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.55, ease: "easeOut" }}
+                  className={`absolute w-16 h-16 rounded-2xl border-2 ${
+                    isTrade ? "border-emerald-400/50" : "border-sky-400/50"
+                  }`}
+                />
+
+                {/* Rotating Orbital Ring */}
+                <motion.div
+                  initial={{ rotate: 0, scale: 0.9, opacity: 0 }}
+                  animate={{ rotate: 180, scale: 1.12, opacity: 1 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute w-[74px] h-[74px] rounded-full border border-dashed border-[var(--accent)]/40"
+                />
+
+                {/* Center Emblem */}
+                <motion.div
+                  initial={{ opacity: 0, x: isTrade ? 22 : -22, scale: 0.82, rotate: isTrade ? 8 : -8 }}
+                  animate={{ opacity: 1, x: 0, scale: 1, rotate: 0 }}
+                  exit={{ opacity: 0, scale: 0.92 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 24 }}
+                  className={`relative w-16 h-16 rounded-2xl text-white border border-white/20 flex items-center justify-center shadow-xl ${
+                    isTrade
+                      ? "bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/35"
+                      : "bg-gradient-to-br from-[var(--accent)] to-blue-600 shadow-blue-500/35"
+                  }`}
+                >
+                  {isTrade ? (
+                    <Store size={28} strokeWidth={2.2} />
+                  ) : (
+                    <Gamepad2 size={28} strokeWidth={2.2} />
+                  )}
+                </motion.div>
               </div>
 
-              <div>
-                <p className="text-sm font-black uppercase tracking-[0.2em] text-[var(--foreground)]">
-                  {switchingMode === "store" ? "Game Store" : "ID Trade"}
+              {/* Staggered Title & Subtitle */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-0.5"
+              >
+                <p className="text-sm font-black uppercase tracking-[0.22em] text-[var(--foreground)]">
+                  {isTrade ? "ID Trade" : "Game Store"}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)] mt-0.5">
-                  {switchingMode === "store" ? "Instant Top-Up" : "Verified Marketplace"}
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">
+                  {isTrade ? "Verified Marketplace" : "Instant Top-Up"}
                 </p>
+              </motion.div>
+
+              {/* Moving Progress Bar */}
+              <div className="w-24 h-1 rounded-full bg-[var(--foreground)]/10 overflow-hidden">
+                <motion.div
+                  initial={{ x: isTrade ? "-100%" : "100%" }}
+                  animate={{ x: "0%" }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className={`w-full h-full rounded-full ${
+                    isTrade
+                      ? "bg-gradient-to-r from-emerald-400 to-teal-500"
+                      : "bg-gradient-to-r from-[var(--accent)] to-blue-500"
+                  }`}
+                />
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

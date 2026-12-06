@@ -36,11 +36,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
       key={pathname}
       initial={
         isModeSwitch
-          ? {
-              opacity: 0.35,
-              x: slideDir === 1 ? "14%" : "-14%",
-              scale: 0.985,
-            }
+          ? false
           : {
               opacity: 0,
               x: 0,
@@ -51,12 +47,11 @@ export default function Template({ children }: { children: React.ReactNode }) {
         opacity: 1,
         x: 0,
         y: 0,
-        scale: 1,
       }}
       transition={
         isModeSwitch
           ? {
-              duration: 0.32,
+              duration: 0.36,
               ease: [0.22, 1, 0.36, 1],
             }
           : {
