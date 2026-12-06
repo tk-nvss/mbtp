@@ -15,13 +15,20 @@ import CustomWebBanner from "./CustomWebBanner";
 import GamesWebBanner from "./GamesWebBanner";
 import GiveawayBanner from "./GiveawayBanner";
 import { TopSearchBar } from "@/components/common";
+import { ProductCardSkeleton } from "@/components/Skeleton/Skeleton";
 
 // Lazy-load below-fold & heavy components to reduce initial bundle
 const FlashSale = dynamic(() => import("./FlashSale"), { ssr: false });
 const HomeQuickActions = dynamic(() => import("./HomeQuickActions"), { ssr: false });
 const GameCatalogSection = dynamic<any>(() => import("@/components/Games/GameCatalogSection"), { 
   ssr: false,
-  loading: () => <div className="min-h-screen w-full animate-pulse bg-[var(--background)]"></div>
+  loading: () => (
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 py-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
+      {Array.from({ length: 12 }).map((_, i) => (
+        <ProductCardSkeleton key={i} />
+      ))}
+    </div>
+  )
 });
 
 export default function HeroSection({ bannerSettings, initialBanners }: { bannerSettings?: any; initialBanners?: any[] }) {

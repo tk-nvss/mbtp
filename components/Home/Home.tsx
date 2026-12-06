@@ -8,8 +8,8 @@ export default function HomeSection({
   initialBanners?: any[];
 }) {
   return (
-    <main>
+    <div>
       <HeroSection bannerSettings={bannerSettings} initialBanners={initialBanners} />
-    </main>
+    </div>
   );
 }

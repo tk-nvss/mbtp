@@ -167,7 +167,7 @@ export default async function Page() {
   ]);
 
   return (
-    <main>
+    <div>
       <Script
         id="structured-data"
         type="application/ld+json"
@@ -198,7 +198,7 @@ export default async function Page() {
           showEventsSection: settings.showEventsSection
         }} 
       />
-    </main>
+    </div>
   );
 }
 
