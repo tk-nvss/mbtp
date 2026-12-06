@@ -202,7 +202,7 @@ function IdsOnSellContent() {
       )}
 
       {/* ================= GRID / LIST ================= */}
-      <div className={viewMode === "grid" ? "grid gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-2.5"}>
+      <div className={viewMode === "grid" ? "grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4" : "flex flex-col gap-2.5"}>
         {filteredAndSortedIds.length > 0 ? (
           filteredAndSortedIds.map((item: any) => (
             <IdCard key={item._id || item.id} item={item} viewMode={viewMode} />
