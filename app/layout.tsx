@@ -8,6 +8,7 @@ import Footer from "@/components/Footer/Footer";
 import { Poppins } from "next/font/google";
 
 import MaintenanceWrapper from "@/components/Layout/MaintenanceWrapper";
+import { SearchHeaderProvider } from "@/context/SearchHeaderContext";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { getAppSettings } from "@/lib/settings";
 
@@ -224,12 +225,14 @@ export default async function RootLayout({
           `}
         </Script>
 
-          <Header />
+          <SearchHeaderProvider>
+            <Header />
 
-          <SeasonalEffectManager />
+            <SeasonalEffectManager />
 
-          <MaintenanceWrapper maintenanceMode={settings.maintenanceMode} />
-          <main className="pt-14 pb-24 md:pb-0">{children}</main>
+            <MaintenanceWrapper maintenanceMode={settings.maintenanceMode} />
+            <main className="pt-14 pb-24 md:pb-0">{children}</main>
+          </SearchHeaderProvider>
 
 
 

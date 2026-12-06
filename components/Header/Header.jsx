@@ -4,14 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import StoreModeToggle from "./StoreModeToggle";
 import CustomWebBanner from "../Home/CustomWebBanner";
 import AAdsBanner from "../Ads/AAdsBanner";
 import api from "@/lib/axios";
 import { FiHeart, FiChevronRight, FiChevronDown, FiLogOut, FiCheckCircle, FiShield, FiZap, FiMenu, FiX, FiLayers, FiCompass, FiGrid, FiShoppingBag, FiMessageSquare, FiUser, FiUsers, FiKey, FiGift, FiAward, FiDownload, FiBell, FiCalendar, FiLogIn, FiLock } from "react-icons/fi";
-import { CopyButton } from "@/components/common";
+import { CopyButton, CatalogSearchBar } from "@/components/common";
+import { useSearchHeader } from "@/context/SearchHeaderContext";
 import { 
   isPushNotificationSupported, 
   isDeviceAlreadySubscribed, 
@@ -64,6 +65,8 @@ const HEADER_CONFIG = {
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const { searchConfig, isScrolled } = useSearchHeader();
+  const showScrolledSearch = Boolean(isScrolled && searchConfig);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   
@@ -228,11 +231,11 @@ export default function Header() {
     >
       <div className={`absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="relative flex items-center justify-between h-14">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="relative flex items-center justify-between gap-2 h-14">
 
           {/* Left section */}
-          <div className="flex items-center xl:flex-1 justify-start">
+          <div className={`flex items-center justify-start shrink-0 ${showScrolledSearch ? "" : "xl:flex-1"}`}>
             <Link
               href="/"
               className="relative z-10 flex-shrink-0"
@@ -264,17 +267,50 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Mobile/Tablet Centered Mode Switcher (Game Topup <-> Trade) */}
-          <div className="xl:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-auto z-20">
-            <StoreModeToggle />
-          </div>
+          {/* Middle section: Default Mode Switcher OR Compact Scrolled Search + Icon Toggle */}
+          <AnimatePresence mode="wait" initial={false}>
+            {showScrolledSearch && searchConfig ? (
+              <motion.div
+                key="scrolled-search-bar"
+                initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-1 sm:px-3"
+              >
+                <CatalogSearchBar
+                  compact
+                  value={searchConfig.query}
+                  onChange={searchConfig.setQuery}
+                  placeholder={searchConfig.compactPlaceholder || searchConfig.placeholder}
+                  onFilterClick={searchConfig.onOpenFilter}
+                  activeFilterCount={searchConfig.activeFilterCount}
+                  className="flex-1 min-w-0 max-w-md"
+                />
+                <StoreModeToggle compact />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="default-mode-toggle"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="xl:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-auto z-20"
+              >
+                <StoreModeToggle />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Right section */}
-          <div className="flex items-center justify-end gap-2 sm:gap-3 xl:flex-1">
-            {/* Desktop Mode Switcher (Beside Profile Avatar) */}
-            <div className="hidden xl:flex items-center">
-              <StoreModeToggle />
-            </div>
+          <div className={`flex items-center justify-end gap-2 sm:gap-3 shrink-0 ${showScrolledSearch ? "" : "xl:flex-1"}`}>
+            {/* Desktop Mode Switcher (Beside Menu Button when not scrolled-search) */}
+            {!showScrolledSearch && (
+              <div className="hidden xl:flex items-center">
+                <StoreModeToggle />
+              </div>
+            )}
 
             {/* PWA TOAST POPUP */}
             {pwaToastMsg && (

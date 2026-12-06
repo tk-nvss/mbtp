@@ -6,6 +6,7 @@ import IdCard from "@/components/IdsOnSell/IdCard";
 import IdsFilterModal, { SortOption, GAME_CATEGORIES } from "@/components/IdsOnSell/IdsFilterModal";
 import SellAccountBanner from "@/components/IdsOnSell/SellAccountBanner";
 import { CatalogSearchBar, EmptyState, SectionTitle } from "@/components/common";
+import { useSearchHeader } from "@/context/SearchHeaderContext";
 import { Icons } from "@/components/icons";
 import { FiX } from "react-icons/fi";
 import { IdsMarketplaceSkeleton } from "@/components/Skeleton/Skeleton";
@@ -48,6 +49,32 @@ function IdsOnSellContent() {
   const activeFilterCount =
     (rentOnly ? 1 : 0) + (sortBy !== "default" ? 1 : 0) + (selectedGame !== "all" ? 1 : 0);
   const hasActiveFilter = activeFilterCount > 0;
+
+  const { setSearchConfig, isScrolled } = useSearchHeader();
+
+  const searchPlaceholder =
+    selectedGame === "coc"
+      ? "Search Clash of Clans IDs, tags..."
+      : selectedGame === "bgmi"
+      ? "Search BGMI IDs, tags..."
+      : selectedGame === "mlbb"
+      ? "Search MLBB IDs, skins, tags..."
+      : "Search IDs, skins, tags...";
+
+  useEffect(() => {
+    setSearchConfig({
+      query: search,
+      setQuery: setSearch,
+      placeholder: searchPlaceholder,
+      compactPlaceholder: "Search IDs...",
+      onOpenFilter: () => setShowFilter(true),
+      activeFilterCount,
+    });
+  }, [search, searchPlaceholder, activeFilterCount, setSearchConfig]);
+
+  useEffect(() => {
+    return () => setSearchConfig(null);
+  }, [setSearchConfig]);
 
   /* ================= FILTER & SORT LOGIC ================= */
   const filteredAndSortedIds = useMemo(() => {
@@ -108,23 +135,21 @@ function IdsOnSellContent() {
   return (
     <main className="min-h-screen p-4 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-5">
       {/* ================= TOP SEARCH & FILTER BAR ================= */}
-      <CatalogSearchBar
-        value={search}
-        onChange={setSearch}
-        placeholder={
-          selectedGame === "coc"
-            ? "Search Clash of Clans IDs, tags..."
-            : selectedGame === "bgmi"
-            ? "Search BGMI IDs, tags..."
-            : selectedGame === "mlbb"
-            ? "Search MLBB IDs, skins, tags..."
-            : "Search IDs, skins, tags..."
-        }
-        onFilterClick={() => setShowFilter(true)}
-        activeFilterCount={activeFilterCount}
-        filterAriaLabel="Filter and Sort"
-        filterTitle="Filter and Sort"
-      />
+      <div
+        className={`transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isScrolled ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"
+        }`}
+      >
+        <CatalogSearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder={searchPlaceholder}
+          onFilterClick={() => setShowFilter(true)}
+          activeFilterCount={activeFilterCount}
+          filterAriaLabel="Filter and Sort"
+          filterTitle="Filter and Sort"
+        />
+      </div>
 
       {/* ================= SELL ACCOUNT BANNER ================= */}
       <SellAccountBanner />
